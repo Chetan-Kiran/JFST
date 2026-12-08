@@ -1,0 +1,110 @@
+package com.example.demo;
+
+import jakarta.persistence.*;
+
+@Entity
+public class Vital {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private int patientId;
+    private double temperature;
+    private int pulse;
+    private String bloodPressure;
+    private int oxygenLevel;
+
+    public Vital() {}
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getPatientId() {
+        return patientId;
+    }
+
+    public void setPatientId(int patientId) {
+        this.patientId = patientId;
+    }
+
+    public double getTemperature() {
+        return temperature;
+    }
+
+    public void setTemperature(double temperature) {
+        this.temperature = temperature;
+    }
+
+    public int getPulse() {
+        return pulse;
+    }
+
+    public void setPulse(int pulse) {
+        this.pulse = pulse;
+    }
+
+    public String getBloodPressure() {
+        return bloodPressure;
+    }
+
+    public void setBloodPressure(String bloodPressure) {
+        this.bloodPressure = bloodPressure;
+    }
+
+    public int getOxygenLevel() {
+        return oxygenLevel;
+    }
+
+    public void setOxygenLevel(int oxygenLevel) {
+        this.oxygenLevel = oxygenLevel;
+    }
+}
+-----------------------------------------------------------
+----------------------------------------------------------
+package com.example.demo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+
+public interface VitalRepository
+        extends JpaRepository<Vital, Integer> {
+
+    List<Vital> findByPatientId(int patientId);
+}
+
+-----------------------------------------------------------
+----------------------------------------------------------
+package com.example.demo;
+
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/vitals")
+public class VitalController {
+
+    private final VitalRepository repo;
+
+    public VitalController(VitalRepository repo) {
+        this.repo = repo;
+    }
+
+    // Record vital statistics
+    @PostMapping
+    public Vital addVital(@RequestBody Vital v) {
+        return repo.save(v);
+    }
+
+    // Retrieve readings by patient ID
+    @GetMapping("/{patientId}")
+    public List<Vital> getVitals(
+            @PathVariable int patientId) {
+        return repo.findByPatientId(patientId);
+    }
+}
