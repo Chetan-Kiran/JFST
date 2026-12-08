@@ -1,0 +1,72 @@
+package lab1;
+import java.io.*;
+import java.sql.*;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+@WebServlet("/student")
+
+	public class StudentServlet extends HttpServlet
+	{
+		protected void doPost(HttpServletRequest req,
+                HttpServletResponse res)throws IOException
+		{
+			res.setContentType("text/html");
+	        PrintWriter out = res.getWriter();
+	        int id=Integer.parseInt(req.getParameter("id"));
+	        String name=req.getParameter("name");
+	        String action=req.getParameter("action");
+	        try {
+	        	Class.forName("com.mysql.cj.jdbc.Driver");
+	        	Connection con=DriverManager.getConnection("jdbc:mysql://localhost:3306/college","root","8978354882@H");
+	        	PreparedStatement ps;
+	        	if(action.equals("insert"))
+	        	{
+	        		ps=con.prepareStatement("Insert into student values(?,?)");
+	        		ps.setInt(1, id);
+	        		ps.setString(2, name);
+	        	}
+	        	else if(action.equals("update"))
+	        	{
+	        		ps=con.prepareStatement("update student set name=? where id=?");
+	        		ps.setString(1, name);
+	        		ps.setInt(2, id);
+	        				
+	       	}
+	        	else
+	        	{
+	        		ps=con.prepareStatement("delete from student where id=?");
+	        		ps.setInt(1, id);
+	        	}
+	        	int result=ps.executeUpdate();
+	        	out.println(result>0?"operation sucessful":"no records found");
+	        	con.close();
+	        
+			
+		}
+	        catch(Exception e)
+	        {
+	        	out.println(e);
+	        }
+	}
+	}
+  ------------------------------------------------------------------------------
+  ------------------------------------------------------------------------------
+  <html>
+<body>
+<h2>Student Details</h2>
+
+<form action="student" method="post">
+
+ID: <input type="number" name="id"><br><br>
+
+Name: <input type="text" name="name"><br><br>
+
+<input type="submit" name="action" value="insert">
+
+<input type="submit" name="action" value="update">
+
+<input type="submit" name="action" value="delete">
+
+</form>
+</body>
+</html>]
