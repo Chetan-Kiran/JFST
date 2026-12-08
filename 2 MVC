@@ -1,0 +1,82 @@
+package model;
+
+public class Student {
+
+    int id;
+    String name;
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+-----------------------------------------------------------------
+-----------------------------------------------------------------
+package controller;
+
+import java.io.IOException;
+
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+import jakarta.servlet.RequestDispatcher;
+
+import model.Student;
+
+@WebServlet("/student")
+public class StudentController extends HttpServlet {
+protected void doPost(HttpServletRequest req,
+                          HttpServletResponse res)
+                          throws IOException {
+
+        int id = Integer.parseInt(req.getParameter("id"));
+
+        String name = req.getParameter("name");
+                                                                                                          
+        Student s = new Student();
+
+        s.setId(id);
+        s.setName(name);
+
+        req.setAttribute("student", s);
+
+        RequestDispatcher rd =
+            req.getRequestDispatcher("result.jsp");
+
+        try {
+            rd.forward(req, res);
+        } catch (Exception e) {
+            throw new IOException(e);
+        }
+    }
+}
+---------------------------------------------------------------
+--------------------------------------------------------------
+<html>
+<body>
+<form action="student" method="post">
+Enter ID:<input type="number" name="id"><br><br>
+Enter Name:<input type="text" name="name"><br><br>
+<input type="submit" value="submit">
+</form>
+
+</body></html>
+------------------------------------------------------------------
+----------------------------------------------------------------
+<html>
+<body>
+<h2>Registered Student</h2>
+Id:${student.id }<br><br>
+Name:${student.name} <br><br>
+
+</body></html>
