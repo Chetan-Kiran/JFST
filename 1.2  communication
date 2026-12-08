@@ -1,0 +1,39 @@
+<html>
+<body>
+    <h2>Enter Your Name</h2>
+
+    <form action="communication" method="post">
+        Name: <input type="text" name="username">
+        <input type="submit" value="Submit">
+    </form>
+</body>
+</html>
+
+
+
+-----------------------------------------------
+package lab1;
+
+import java.io.*;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+
+@WebServlet("/communication")
+public class CommunicationServlet extends HttpServlet {
+
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+                          throws IOException {
+
+        response.setContentType("text/html");
+
+        PrintWriter out  = response.getWriter();
+
+        String name = request.getParameter("username");
+
+        out.println("<html><body>");
+        out.println("<h2>Welcome " + name + "</h2>");
+        out.println("</body></html>");
+    }
+}
