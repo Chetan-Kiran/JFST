@@ -1,0 +1,31 @@
+package lab;
+
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+@WebServlet("/refresh")
+public class Refresh extends HttpServlet {
+	@Override
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException{
+		
+		response.setContentType("text/html;charset=UTF-8");
+		response.setHeader("Refresh", "5");
+		
+		String datetime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-mm-yyyy HH:mm:ss"));
+		
+		PrintWriter out = response.getWriter();
+		
+		out.println("<html>");
+        out.println("<body>");
+		out.println("<h2>Automatic Page Refresh</h2>");
+        out.println("<p>Current Time: " + datetime + "</p>");
+        out.println("<p>The page refreshes every 5 seconds.</p>");
+	}
+	
+}
