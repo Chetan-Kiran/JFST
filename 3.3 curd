@@ -1,0 +1,55 @@
+package com.lab.student;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+public class HibernateMain {
+
+    public static void main(String[] args) {
+
+        SessionFactory factory = new Configuration()
+                .configure()
+                .addAnnotatedClass(Student.class)
+                .buildSessionFactory();
+
+        Session session = factory.openSession();
+        Transaction tx = session.beginTransaction();
+
+        // INSERT
+        Student s = new Student("Harshini", 21);
+        session.persist(s);
+        System.out.println("Record Inserted");
+
+        tx.commit();
+
+        // UPDATE
+        tx = session.beginTransaction();
+
+        Student s1 = session.get(Student.class, 1);
+
+        if (s1 != null) {
+            s1.setName("Harshini Updated");
+            s1.setAge(22);
+            System.out.println("Record Updated");
+        }
+
+        tx.commit();
+
+        // DELETE
+        tx = session.beginTransaction();
+
+        Student s2 = session.get(Student.class, 1);
+
+        if (s2 != null) {
+            session.remove(s2);
+            System.out.println("Record Deleted");
+        }
+
+        tx.commit();
+
+        session.close();
+        factory.close();
+    }
+}
