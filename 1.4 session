@@ -1,0 +1,83 @@
+package lab1;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet("/session")
+public class SessionServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+                         throws IOException {
+
+        response.setContentType("text/html;charset=UTF-8");
+
+        HttpSession session = request.getSession();
+
+        Integer count = (Integer) session.getAttribute("count");
+
+        if (count == null) {
+            count = 1;
+        } else {
+            count++;
+        }
+
+        session.setAttribute("count", count);
+
+        PrintWriter out = response.getWriter();
+
+        out.println("<html><body>");
+        out.println("<h2>Session Tracking Example</h2>");
+
+        out.println("<p>Session ID: " + session.getId() + "</p>");
+        out.println("<p>Visit Count: " + count + "</p>");
+
+        out.println("<a href='session'>Visit Again</a><br>");
+        out.println("<a href='end-session'>End Session</a>");
+
+        out.println("</body></html>");
+    }
+}
+
+
+---------------------------------------------------------------
+---------------------------------------------------------------
+package lab1;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@WebServlet("/end-session")
+public class EndSessionServlet extends HttpServlet {
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+                         throws IOException {
+
+        request.getSession().invalidate();
+
+        response.setContentType("text/html;charset=UTF-8");
+
+        PrintWriter out = response.getWriter();
+
+        out.println("<html><body>");
+
+        out.println("<h2>Session Ended Successfully</h2>");
+
+        out.println("<a href='session'>Start a New Session</a>");
+
+        out.println("</body></html>");
+    }
+}
