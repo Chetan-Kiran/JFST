@@ -1,0 +1,104 @@
+package com.exercise;
+
+import java.io.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+
+public class RetrieveCookieServlet extends HttpServlet {
+
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+                         throws IOException {
+
+        response.setContentType("text/html");
+
+        PrintWriter out = response.getWriter();
+
+        Cookie[] cookies = request.getCookies();
+
+        String language = null;
+
+        if (cookies != null) {
+
+            for (Cookie c : cookies) {
+
+                if (c.getName().equals("favLanguage")) {
+                    language = c.getValue();
+                    break;
+                }
+            }
+        }
+
+        out.println("<html><body>");
+        out.println("<h2>Retrieved Cookie Value</h2>");
+
+        if (language != null) {
+            out.println("<h3>Favourite Language: "
+                        + language + "</h3>");
+        } else {
+            out.println("<h3>Cookie Not Found!</h3>");
+        }
+
+        out.println("</body></html>");
+    }
+}
+--------------------------------------------------------------
+--------------------------------------------------------------
+package com.exercise;
+
+import java.io.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+
+public class StoreCookieServlet extends HttpServlet {
+
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+                          throws IOException {
+
+        String language = request.getParameter("language");
+
+        // Create cookie
+        Cookie cookie = new Cookie("favLanguage", language);
+
+        // Set cookie expiry time
+        cookie.setMaxAge(60 * 60);
+
+        // Add cookie to response
+        response.addCookie(cookie);
+
+        response.setContentType("text/html");
+
+        PrintWriter out = response.getWriter();
+
+        out.println("<h2>Cookie Stored Successfully!</h2>");
+        out.println("<p>Selected Language: " + language + "</p>");
+        out.println("<a href='retrieve'>Retrieve Cookie</a>");
+    }
+}
+--------------------------------------------------------------------
+-------------------------------------------------------------------
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cookie Demo</title>
+</head>
+<body>
+
+    <h2>Select Your Favourite Language</h2>
+
+    <form action="store" method="post">
+
+        <select name="language">
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="C">C</option>
+            <option value="C++">C++</option>
+        </select>
+
+        <input type="submit" value="Submit">
+
+    </form>
+
+</body>
+</html>
