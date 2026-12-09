@@ -1,0 +1,141 @@
+package com.lab.student;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name="student")
+public class Student {
+
+    @Id
+    private int id;
+
+    @Column
+    private String name;
+
+    @Column
+    private int marks;
+
+    @ManyToOne
+    @JoinColumn(name="department_id")
+    private Department department;
+
+    public Student() {}
+
+    public Student(int id, String name, int marks) {
+        this.id = id;
+        this.name = name;
+        this.marks = marks;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getMarks() {
+        return marks;
+    }
+
+    public void setDepartment(Department department) {
+        this.department = department;
+    }
+}
+----------------------------------------------------------------------
+----------------------------------------------------------------------
+package com.lab.student;
+
+import jakarta.persistence.*;
+import java.util.*;
+
+@Entity
+@Table(name="department")
+public class Department {
+
+    @Id
+    private int id;
+
+    @Column
+    private String name;
+
+    @OneToMany(mappedBy="department",
+               cascade=CascadeType.ALL)
+    private List<Student> students = new ArrayList<>();
+
+    public Department() {}
+
+    public Department(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    public void addStudent(Student s) {
+        students.add(s);
+        s.setDepartment(this);
+    }
+}
+-----------------------------------------------------------
+-----------------------------------------------------------
+package com.lab.student;
+
+import java.util.Properties;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+public class RelationshipMain {
+
+    public static void main(String[] args) {
+
+        Properties p = new Properties();
+        Configuration c = new Configuration();
+
+        p.setProperty("hibernate.connection.driver_class",
+                "com.mysql.cj.jdbc.Driver");
+
+        p.setProperty("hibernate.connection.url",
+                "jdbc:mysql://localhost:3306/hibernatedb");
+
+        p.setProperty("hibernate.connection.username", "root");
+        p.setProperty("hibernate.connection.password", "YOUR_PASSWORD");
+
+        p.setProperty("hibernate.dialect",
+                "org.hibernate.dialect.MySQLDialect");
+
+        p.setProperty("hibernate.hbm2ddl.auto", "update");
+        p.setProperty("hibernate.show_sql", "true");
+
+        c.setProperties(p);
+
+        c.addAnnotatedClass(Student.class);
+        c.addAnnotatedClass(Department.class);
+
+        SessionFactory sf = c.buildSessionFactory();
+
+        Session session = sf.openSession();
+
+        Transaction tx = session.beginTransaction();
+
+        Department d = new Department(1, "CSE");
+
+        Student s1 = new Student(101, "Harshini", 90);
+        Student s2 = new Student(102, "Anu", 85);
+
+        d.addStudent(s1);
+        d.addStudent(s2);
+
+        session.persist(d);
+
+        tx.commit();
+
+        System.out.println("Department Saved Successfully");
+        System.out.println("Students Saved Successfully");
+
+        session.close();
+        sf.close();
+    }
+}
