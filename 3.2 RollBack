@@ -1,0 +1,97 @@
+package com.lab.student;
+
+import java.util.Properties;
+import java.util.Scanner;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+public class TransactionMain {
+
+    public static void main(String[] args) {
+
+        Configuration c = new Configuration();
+
+        Properties p = new Properties();
+
+        p.setProperty("hibernate.connection.driver_class",
+                "com.mysql.cj.jdbc.Driver");
+
+        p.setProperty("hibernate.connection.url",
+                "jdbc:mysql://localhost:3306/hibernatedb");
+
+        p.setProperty("hibernate.connection.username", "root");
+
+        p.setProperty("hibernate.connection.password",
+                "8978354882@H");
+
+        p.setProperty("hibernate.dialect",
+                "org.hibernate.dialect.MySQL8Dialect");
+
+        p.setProperty("hibernate.hbm2ddl.auto", "update");
+
+        p.setProperty("hibernate.show_sql", "true");
+
+        c.setProperties(p);
+
+        c.addAnnotatedClass(Student.class);
+
+        SessionFactory sf = c.buildSessionFactory();
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("--- DEMONSTRATING TRANSACTION LIFECYCLE ---");
+
+        System.out.print("Enter Student ID to update marks under secure transaction: ");
+
+        int id = sc.nextInt();
+
+        Session session = sf.openSession();
+
+        Transaction tx = null;
+
+        try {
+
+            tx = session.beginTransaction();
+
+            Student s = session.get(Student.class, id);
+
+            if (s != null) {
+
+                System.out.print("Enter new marks for "
+                        + s.getName() + ": ");
+
+                int newMarks = sc.nextInt();
+
+                s.setMarks(newMarks);
+
+                tx.commit();
+
+                System.out.println("Transaction Committed successfully.");
+
+            } else {
+
+                System.out.println("Student record not found.");
+
+            }
+
+        } catch (Exception e) {
+
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+                System.out.println("Transaction rolled back.");
+            }
+
+            e.printStackTrace();
+
+        } finally {
+
+            session.close();
+            sf.close();
+            sc.close();
+
+        }
+    }
+}
