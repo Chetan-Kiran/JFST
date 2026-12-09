@@ -1,0 +1,75 @@
+package com.lab.student;
+
+import java.util.Scanner;
+import java.util.Properties;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+public class StudentMain {
+
+    public static void main(String[] args) {
+
+        Properties p = new Properties();
+        Configuration c = new Configuration();
+
+        p.setProperty("hibernate.connection.driver_class",
+                "com.mysql.cj.jdbc.Driver");
+
+        p.setProperty("hibernate.connection.url",
+                "jdbc:mysql://localhost:3306/hibernatedb");
+
+        p.setProperty("hibernate.connection.username", "root");
+        p.setProperty("hibernate.connection.password", "YOUR_PASSWORD");
+
+        p.setProperty("hibernate.dialect",
+                "org.hibernate.dialect.MySQLDialect");
+
+        p.setProperty("hibernate.hbm2ddl.auto", "update");
+        p.setProperty("hibernate.show_sql", "true");
+
+        c.setProperties(p);
+        c.addAnnotatedClass(Student.class);
+
+        SessionFactory sf = c.buildSessionFactory();
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter Id:");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        System.out.println("Enter Name:");
+        String name = sc.nextLine();
+
+        System.out.println("Enter Marks:");
+        int marks = sc.nextInt();
+
+        Session session = sf.openSession();
+
+        Transaction tx = session.beginTransaction();
+
+        // Insert student
+        Student st = new Student(id, name, marks);
+
+        session.persist(st);
+
+        tx.commit();
+
+        System.out.println("Student Inserted Successfully");
+
+        // Retrieve student
+        Student s = session.get(Student.class, id);
+
+        System.out.println("Student Details:");
+        System.out.println("ID: " + s.getId());
+        System.out.println("Name: " + s.getName());
+        System.out.println("Marks: " + s.getMarks());
+
+        session.close();
+        sf.close();
+        sc.close();
+    }
+}
